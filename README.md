@@ -2,6 +2,8 @@
 
 一个本地优先的内容工作流参考项目，用于演示草稿管理、写接口安全门与发布前检查。它不采集真实账号数据，不包含后台侦察能力，也不是微信官方产品。
 
+在线教程：[aierlanjiu.github.io/wechat-manager-community](https://aierlanjiu.github.io/wechat-manager-community/)
+
 ## 这版能做什么
 
 - 在本机保存内容草稿
