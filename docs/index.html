@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wechat Manager Community Edition，本地优先、安全默认的内容工作流参考服务。">
+  <meta name="theme-color" content="#f4efe4">
+  <title>Wechat Manager Community Edition</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <header class="site-header" aria-label="主导航">
+    <a class="wordmark" href="#top" aria-label="返回首页">
+      <span>Xuemu_Lab</span>
+      <small>Community Edition</small>
+    </a>
+    <nav aria-label="页面章节">
+      <a href="#install">安装</a>
+      <a href="#agent">Agent</a>
+      <a href="#security">安全</a>
+      <a href="https://github.com/aierlanjiu/wechat-manager-community">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Local first · Community reference</p>
+        <h1 id="hero-title">本地优先，<br>安全默认</h1>
+        <p class="lede">一套可以审计、可以动手的内容草稿工作流。真实平台凭据不进入项目，所有“发布”只做 dry-run。</p>
+        <div class="hero-actions">
+          <a class="button" href="#install">开始安装 <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/aierlanjiu/wechat-manager-community">查看源代码 ↗</a>
+        </div>
+      </div>
+
+      <aside class="evidence" aria-label="默认安全证据">
+        <div class="evidence-head">
+          <span>Safety ledger</span>
+          <span class="status"><i aria-hidden="true"></i> Ready</span>
+        </div>
+        <dl>
+          <div><dt>Listen</dt><dd>127.0.0.1</dd></div>
+          <div><dt>Publish</dt><dd>dry-run</dd></div>
+          <div><dt>Origins</dt><dd>explicit only</dd></div>
+          <div><dt>Telemetry</dt><dd>none</dd></div>
+        </dl>
+        <p>Not an official WeChat product.</p>
+      </aside>
+    </section>
+
+    <section class="section install" id="install" aria-labelledby="install-title">
+      <div class="section-intro">
+        <p class="index">01 / Install</p>
+        <h2 id="install-title">三步跑起来</h2>
+        <p>Python 3.9 或更高版本。安装过程不需要任何真实平台凭据。</p>
+      </div>
+      <ol class="step-rail">
+        <li>
+          <div class="step-number">01</div>
+          <div class="step-body">
+            <h3>获取与安装</h3>
+            <pre><code>git clone https://github.com/aierlanjiu/wechat-manager-community.git
+cd wechat-manager-community
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[test]'</code></pre>
+          </div>
+        </li>
+        <li>
+          <div class="step-number">02</div>
+          <div class="step-body">
+            <h3>注入本地秘密</h3>
+            <pre><code>export WM_ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export WM_CSRF_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"</code></pre>
+            <p class="note">两个值必须不同。只留在当前进程环境，不要写入仓库、截图或 Agent 记忆。</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-number">03</div>
+          <div class="step-body">
+            <h3>启动与验活</h3>
+            <pre><code>wechat-manager-community
+curl http://127.0.0.1:8088/health</code></pre>
+            <p class="note">正确结果包含 <code>"publish_mode":"dry-run"</code>。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section agent" id="agent" aria-labelledby="agent-title">
+      <div class="section-intro">
+        <p class="index">02 / Agent setup</p>
+        <h2 id="agent-title">让 Agent 只拿到必要权限</h2>
+        <p>令牌由运行环境注入。提示词、回答和工具摘要都不应该展示秘密。</p>
+      </div>
+      <div class="agent-layout">
+        <div class="headers" aria-label="请求头要求">
+          <p class="small-label">Read request</p>
+          <code>X-WM-Admin-Token</code>
+          <p class="small-label">Write request</p>
+          <code>X-WM-Admin-Token</code>
+          <code>X-WM-CSRF</code>
+          <code>Origin: http://127.0.0.1:8088</code>
+        </div>
+        <blockquote>
+          <p>你操作的是本机内容草稿参考服务。不得接入真实后台、抓取受限页面或自动发布。发布动作只允许 dry-run，并明确 <code>sent=false</code>。</p>
+          <cite>推荐 Agent 系统约束</cite>
+        </blockquote>
+      </div>
+      <a class="inline-doc" href="AGENT_SETUP.md">阅读完整 Agent 配置 →</a>
+    </section>
+
+    <section class="section security" id="security" aria-labelledby="security-title">
+      <div class="section-intro">
+        <p class="index">03 / Security contract</p>
+        <h2 id="security-title">代码里的安全合同</h2>
+      </div>
+      <ul class="contract-list">
+        <li><span>01</span><strong>本机监听</strong><p>默认绑定 127.0.0.1，远程绑定必须显式确认。</p></li>
+        <li><span>02</span><strong>三重写保护</strong><p>管理令牌、CSRF 令牌与 Origin 白名单缺一不可。</p></li>
+        <li><span>03</span><strong>最小数据权限</strong><p>数据目录 0700，数据库 0600，只含合成示例。</p></li>
+        <li><span>04</span><strong>无真实发布</strong><p>Community Edition 只返回 dry-run 检查结果。</p></li>
+        <li><span>05</span><strong>无后台侦察</strong><p>不包含 cookie 导入、受限后台接口或遥测代码。</p></li>
+      </ul>
+    </section>
+
+    <section class="section verify" id="verify" aria-labelledby="verify-title">
+      <div class="section-intro">
+        <p class="index">04 / Verify</p>
+        <h2 id="verify-title">用失败条件验收</h2>
+        <p>没有 CSRF、来源不在白名单、令牌错误，都应该被拒绝。</p>
+      </div>
+      <div class="verify-output" role="status" aria-label="当前测试证据">
+        <span>$ python3 -m pytest -q</span>
+        <strong>...... 6 passed</strong>
+        <span>publish receipt</span>
+        <strong>sent=false</strong>
+      </div>
+      <div class="doc-links" aria-label="项目文档">
+        <a href="INSTALL.md">安装细节</a>
+        <a href="TUTORIAL.md">动手教程</a>
+        <a href="LOCAL_SECURITY.md">本地安全</a>
+        <a href="https://github.com/aierlanjiu/wechat-manager-community/blob/main/SECURITY.md">漏洞报告</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <strong>Wechat Manager Community Edition</strong>
+      <p>本地优先的开源参考实现，不是微信官方产品。</p>
+    </div>
+    <nav aria-label="法律与项目链接">
+      <a href="https://github.com/aierlanjiu/wechat-manager-community/blob/main/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/aierlanjiu/wechat-manager-community/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/aierlanjiu/wechat-manager-community/blob/main/LICENSE">MIT License</a>
+    </nav>
+  </footer>
+</body>
+</html>

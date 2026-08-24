@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+data/
+*.db
+*.sqlite*
+*.log
+*.pid
+.DS_Store
+config.json
+cookies*.json
+token*.json
+session*.json
